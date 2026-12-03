@@ -4,3 +4,4 @@ output/
 assets/uploads/
 .vercel/
 .DS_Store
+.vercel

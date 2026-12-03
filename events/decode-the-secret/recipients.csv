@@ -1,5 +1,5 @@
-name,email,team_name,tier,track,affiliation
-Bura Samvivek,samvivek@example.edu,FlipperAlpha,winner_1,Cyber Hackathon,CSE-CS 3rd Year
-Diya Krishnan,diya.k@example.edu,NullPointers,winner_2,Cyber Hackathon,CSE-CS 2nd Year
-Rohan Deshmukh,rohan.d@example.edu,CipherSquad,winner_3,Cyber Hackathon,IT 3rd Year
-Sneha Nair,sneha.nair@example.edu,PacketSniffers,participant,Cyber Hackathon,CSE 2nd Year
+cert_id,name,email,team_name,tier,track,affiliation
+ABH-DTS26-0001,Bura Samvivek,samvivek@example.edu,FlipperAlpha,winner_1,Cyber Hackathon,CSE-CS 3rd Year
+ABH-DTS26-0002,Diya Krishnan,diya.k@example.edu,NullPointers,winner_2,Cyber Hackathon,CSE-CS 2nd Year
+ABH-DTS26-0003,Rohan Deshmukh,rohan.d@example.edu,CipherSquad,winner_3,Cyber Hackathon,IT 3rd Year
+ABH-DTS26-0004,Sneha Nair,sneha.nair@example.edu,PacketSniffers,participant,Cyber Hackathon,CSE 2nd Year

@@ -11,19 +11,24 @@ function escapeHtml(str) {
 
 function renderRecord(certId) {
   const container = document.getElementById("verify-result");
-  const cleanId = (certId || "").trim().toUpperCase();
-  if (!cleanId) {
+  const rawId = (certId || "").trim();
+  if (!rawId) {
     container.innerHTML = "";
     return;
   }
 
-  const record = registry.certificates[cleanId];
+  const certs = registry.certificates || {};
+  const upperId = rawId.toUpperCase();
+  const record =
+    certs[rawId] ||
+    certs[upperId] ||
+    Object.values(certs).find((c) => (c.cert_id || "").trim().toUpperCase() === upperId);
   if (!record) {
     container.innerHTML = `
       <div class="card" style="border-left: 4px solid #b91c1c;">
         <strong style="color:#b91c1c;">Certificate Not Found</strong>
         <p style="margin:6px 0 0; color:var(--ink-secondary); font-size:13px;">
-          No issued certificate matches ID <span class="mono">${escapeHtml(cleanId)}</span>. Check the ID and try again.
+          No issued certificate matches ID <span class="mono">${escapeHtml(rawId)}</span>. Check the ID and try again.
         </p>
       </div>
     `;
