@@ -1,0 +1,133 @@
+{
+  "institution": {
+    "college": {
+      "name": "VISAKHA INSTITUTE OF ENGINEERING & TECHNOLOGY",
+      "subtitle": "An Autonomous Institution  |  Approved by AICTE  |  Affiliated to JNTU",
+      "department": "Department of CSE - Cyber Security",
+      "logo": "assets/college-logo.png"
+    },
+    "club": {
+      "name": "ABEDHYA",
+      "full_title": "Abedhya — The Cybersecurity Club",
+      "organized_label": "Organized by Abedhya Cybersecurity Club",
+      "logo": "assets/abedhya-logo.png"
+    },
+    "signatories": [
+      {
+        "name": "Prof. G Vidya Pradeep Varma",
+        "role": "Principal",
+        "signature_image": ""
+      },
+      {
+        "name": "A. Vara Prasad",
+        "role": "Head of Department",
+        "signature_image": ""
+      },
+      {
+        "name": "Hemanth Pusuluri",
+        "role": "Faculty Coordinator, Abedhya",
+        "signature_image": "assets/signature-3.png"
+      }
+    ],
+    "verification": {
+      "base_url": "/verify.html",
+      "hmac_secret": "ABEDHYA-VIET-SECRET-2026"
+    }
+  },
+  "events": [
+    {
+      "slug": "decode-the-secret",
+      "event": {
+        "event_id": "ABH-DTS26",
+        "event_name": "DECODE THE SECRET",
+        "event_type": "Hackathon",
+        "date": "2026",
+        "venue": "Main Auditorium",
+        "accent_color": "#0F4C5C",
+        "participant_citation": "for actively participating in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}.",
+        "winner_citation": "for securing {rank_label} in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}."
+      },
+      "recipients": [
+        {
+          "name": "Bura Samvivek",
+          "email": "samvivek@example.edu",
+          "team_name": "FlipperAlpha",
+          "tier": "winner_1",
+          "track": "Cyber Hackathon",
+          "affiliation": "CSE-CS 3rd Year"
+        },
+        {
+          "name": "Diya Krishnan",
+          "email": "diya.k@example.edu",
+          "team_name": "NullPointers",
+          "tier": "winner_2",
+          "track": "Cyber Hackathon",
+          "affiliation": "CSE-CS 2nd Year"
+        },
+        {
+          "name": "Rohan Deshmukh",
+          "email": "rohan.d@example.edu",
+          "team_name": "CipherSquad",
+          "tier": "winner_3",
+          "track": "Cyber Hackathon",
+          "affiliation": "IT 3rd Year"
+        },
+        {
+          "name": "Sneha Nair",
+          "email": "sneha.nair@example.edu",
+          "team_name": "PacketSniffers",
+          "tier": "participant",
+          "track": "Cyber Hackathon",
+          "affiliation": "CSE 2nd Year"
+        }
+      ]
+    },
+    {
+      "slug": "abedhya-ctf-2026",
+      "event": {
+        "event_id": "ABH-CTF26",
+        "event_name": "Abedhya Cyber Siege CTF 2026",
+        "event_type": "Capture The Flag",
+        "date": "14-15 November 2026",
+        "venue": "Main Auditorium & Cyber Lab",
+        "accent_color": "#0F4C5C",
+        "participant_citation": "for actively participating in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}.",
+        "winner_citation": "for securing {rank_label} in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}."
+      },
+      "recipients": [
+        {
+          "name": "Aarav Mehta",
+          "email": "aarav.mehta@example.edu",
+          "team_name": "RootBreakers",
+          "tier": "winner_1",
+          "track": "Jeopardy CTF",
+          "affiliation": "B.Tech CSE (3rd Year)"
+        },
+        {
+          "name": "Diya Krishnan",
+          "email": "diya.k@example.edu",
+          "team_name": "NullPointers",
+          "tier": "winner_2",
+          "track": "Jeopardy CTF",
+          "affiliation": "B.Tech Cyber Security (2nd Year)"
+        },
+        {
+          "name": "Rohan Deshmukh",
+          "email": "rohan.d@example.edu",
+          "team_name": "CipherSquad",
+          "tier": "winner_3",
+          "track": "Jeopardy CTF",
+          "affiliation": "B.Tech IT (3rd Year)"
+        },
+        {
+          "name": "Sneha Nair",
+          "email": "sneha.nair@example.edu",
+          "team_name": "PacketSniffers",
+          "tier": "participant",
+          "track": "Web Exploitation",
+          "affiliation": "B.Tech CSE (2nd Year)"
+        }
+      ]
+    }
+  ]
+}

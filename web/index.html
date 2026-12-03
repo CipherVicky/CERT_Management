@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abedhya Certificate Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/abedhya-logo.png" onerror="this.src='assets/abedhya-crest.svg'" alt="Abedhya crest" class="brand-mark">
+      <div>
+        <div class="brand-title">Abedhya Certificate Studio</div>
+        <div class="brand-sub">College Institution Primary • Abedhya Cybersecurity Club Organizing Unit</div>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn" href="verify.html" target="_blank">Verification Portal</a>
+      <button class="btn" id="btn-reset" type="button">Reset Defaults</button>
+      <button class="btn" id="btn-export-registry" type="button">Export Verify JSON</button>
+      <button class="btn" id="btn-print" type="button">Print PDF</button>
+      <button class="btn btn-accent" id="btn-download-single" type="button">Download PDF</button>
+      <button class="btn btn-primary" id="btn-generate" type="button">Generate All PDFs</button>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <h2 class="section-title">1. Primary Institution (College)</h2>
+        <div class="field">
+          <label for="college-name">College Name (Main Header)</label>
+          <input id="college-name" type="text">
+        </div>
+        <div class="field">
+          <label for="college-subtitle">Affiliation / Accreditation Subtitle</label>
+          <input id="college-subtitle" type="text">
+        </div>
+        <div class="field">
+          <label for="college-dept">Department</label>
+          <input id="college-dept" type="text">
+        </div>
+        <div class="field">
+          <label for="college-logo-file">College Logo (PNG / JPG / SVG)</label>
+          <div class="file-row">
+            <input id="college-logo-file" type="file" accept="image/png,image/jpeg,image/svg+xml">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-title">2. Organizing Club (Secondary)</h2>
+        <div class="field">
+          <label for="club-title">Club Header Title</label>
+          <input id="club-title" type="text">
+        </div>
+        <div class="field">
+          <label for="club-logo-file">Abedhya Club Logo (PNG / JPG / SVG)</label>
+          <div class="file-row">
+            <input id="club-logo-file" type="file" accept="image/png,image/jpeg,image/svg+xml">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-title">
+          3. Event Details
+          <button class="btn btn-sm" id="btn-new-event" type="button">+ New Event</button>
+        </h2>
+        <div class="field">
+          <label for="event-select">Select Event</label>
+          <select id="event-select"></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-slug">Folder Slug</label>
+            <input id="event-slug" type="text">
+          </div>
+          <div class="field">
+            <label for="event-id">Cert Prefix ID</label>
+            <input id="event-id" type="text">
+          </div>
+        </div>
+        <div class="field">
+          <label for="event-name">Event Name</label>
+          <input id="event-name" type="text">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-type">Event Type</label>
+            <select id="event-type">
+              <option value="Capture The Flag">Capture The Flag</option>
+              <option value="Hackathon">Hackathon</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Bootcamp">Bootcamp</option>
+              <option value="Seminar">Seminar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="event-accent">Event Accent</label>
+            <input id="event-accent" type="color" value="#0F4C5C">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="event-date">Date(s)</label>
+            <input id="event-date" type="text">
+          </div>
+          <div class="field">
+            <label for="event-venue">Venue</label>
+            <input id="event-venue" type="text">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-title">4. Signatories (3 Slots)</h2>
+        <div id="signatories-editor"></div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-title">5. Verification URL</h2>
+        <div class="field">
+          <label for="verify-url">Public Verify Base URL (auto-uses current domain if relative)</label>
+          <input id="verify-url" type="text">
+        </div>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="status-banner" class="status-banner" style="display:none;"></div>
+
+      <div class="preview-stage" id="preview-stage">
+        <div class="cert-scale-box" id="cert-scale-box">
+          <div class="cert-sheet" id="cert-sheet">
+            <div class="cert-outer-border">
+              <div class="cert-inner-border" id="cert-inner-border">
+                <div class="cert-corner tl"></div>
+                <div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div>
+                <div class="cert-corner br"></div>
+
+                <div>
+                  <div class="cert-header">
+                    <img id="prev-college-logo" class="cert-logo" src="assets/college-logo.png" alt="College crest">
+                    <div>
+                      <div class="cert-college-name" id="prev-college-name"></div>
+                      <div class="cert-college-sub" id="prev-college-sub"></div>
+                      <div class="cert-college-dept" id="prev-college-dept"></div>
+                    </div>
+                    <img id="prev-club-logo" class="cert-logo" src="assets/abedhya-logo.png" alt="Abedhya crest">
+                  </div>
+                  <div class="cert-club-bar">
+                    <div class="cert-club-pill" id="prev-club-pill"></div>
+                  </div>
+                </div>
+
+                <div class="cert-body">
+                  <div class="cert-medal" id="prev-medal"></div>
+                  <h1 class="cert-title" id="prev-cert-title">CERTIFICATE OF MERIT</h1>
+                  <div class="cert-title-rule"></div>
+                  <div class="cert-presented">THIS CERTIFICATE IS PROUDLY PRESENTED TO</div>
+                  <div class="cert-recipient-name" id="prev-recipient-name">Bura Samvivek</div>
+                  <div class="cert-recipient-meta" id="prev-recipient-meta"></div>
+                  <p class="cert-citation" id="prev-citation"></p>
+                  <div class="cert-event-line" id="prev-event-line"></div>
+                </div>
+
+                <div class="cert-footer">
+                  <div class="cert-signatures" id="prev-signatures"></div>
+                  <div class="cert-qr-stack">
+                    <div class="cert-qr-id" id="prev-cert-id">ID: ABH-DTS26-0001</div>
+                    <div class="cert-qr" id="prev-qr"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 12px;">
+          <span>Event Recipients (Auto-saved in browser • Click any row to preview)</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Import CSV
+              <input id="csv-import" type="file" accept=".csv,text/csv" style="display:none;">
+            </label>
+            <button class="btn btn-sm btn-accent" id="btn-add-recipient" type="button">+ Add Recipient</button>
+          </div>
+        </div>
+
+        <div class="recipient-form-grid">
+          <input id="rec-name" type="text" placeholder="Full Name">
+          <input id="rec-email" type="email" placeholder="Email">
+          <input id="rec-team" type="text" placeholder="Team (Optional)">
+          <select id="rec-tier">
+            <option value="winner_1">1st Place</option>
+            <option value="winner_2">2nd Place</option>
+            <option value="winner_3">3rd Place</option>
+            <option value="participant">Participant</option>
+          </select>
+          <input id="rec-track" type="text" placeholder="Track / Category">
+          <input id="rec-affiliation" type="text" placeholder="Branch / Year">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Tier</th>
+                <th>Team</th>
+                <th>Track</th>
+                <th>Affiliation</th>
+                <th>Email</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="recipients-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

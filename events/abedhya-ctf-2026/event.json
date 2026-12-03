@@ -1,0 +1,10 @@
+{
+  "event_id": "ABH-CTF26",
+  "event_name": "Abedhya Cyber Siege CTF 2026",
+  "event_type": "Capture The Flag",
+  "date": "14-15 November 2026",
+  "venue": "Main Auditorium & Cyber Lab",
+  "accent_color": "#0F4C5C",
+  "participant_citation": "for actively participating in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}.",
+  "winner_citation": "for securing {rank_label} in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}."
+}

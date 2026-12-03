@@ -1,0 +1,10 @@
+{
+  "event_id": "ABH-DTS26",
+  "event_name": "DECODE THE SECRET",
+  "event_type": "Hackathon",
+  "date": "2026",
+  "venue": "Main Auditorium",
+  "accent_color": "#0F4C5C",
+  "participant_citation": "for actively participating in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}.",
+  "winner_citation": "for securing {rank_label} in {event_name} ({event_type}) held on {date}, organized by {club_name} under {college_name}."
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+output/
+assets/uploads/
+.vercel/
+.DS_Store

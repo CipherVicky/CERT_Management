@@ -1,0 +1,35 @@
+{
+  "college": {
+    "name": "VISAKHA INSTITUTE OF ENGINEERING & TECHNOLOGY",
+    "subtitle": "An Autonomous Institution  |  Approved by AICTE  |  Affiliated to JNTU",
+    "department": "Department of CSE - Cyber Security",
+    "logo": "assets/uploads/college-logo.png"
+  },
+  "club": {
+    "name": "ABEDHYA",
+    "full_title": "Abedhya — The Cybersecurity Club",
+    "organized_label": "Organized by Abedhya Cybersecurity Club",
+    "logo": "assets/uploads/abedhya-logo.png"
+  },
+  "signatories": [
+    {
+      "name": "Prof. G Vidya Pradeep Varma",
+      "role": "Principal",
+      "signature_image": ""
+    },
+    {
+      "name": "A. Vara Prasad",
+      "role": "Head of Department",
+      "signature_image": ""
+    },
+    {
+      "name": "Hemanth Pusuluri",
+      "role": "Faculty Coordinator, Abedhya",
+      "signature_image": "assets/uploads/signature-3.png"
+    }
+  ],
+  "verification": {
+    "base_url": "/verify.html",
+    "hmac_secret": "CHANGE-THIS-SECRET-LOCALLY"
+  }
+}
