@@ -131,23 +131,32 @@ function buildMedalSvg(tier, tierCfg, eventAccent) {
     `;
   }
 
+  // Build a 16-point scalloped starburst medal seal (classic embossed award medal, no bow)
+  const points = [];
+  const cx = 45;
+  const cy = 44;
+  const spikes = 16;
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? 35 : 30.5;
+    const angle = (Math.PI * i) / spikes - Math.PI / 2;
+    points.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+  }
+
   return `
-    <svg viewBox="0 0 90 122" xmlns="http://www.w3.org/2000/svg" aria-label="${tierCfg.rankLabel} Medal">
+    <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg" aria-label="${tierCfg.rankLabel} Medal">
       <!-- Hanging ribbon tails -->
-      <polygon points="38,76 23,118 35,110 43,120 45,82" fill="${dark}" />
-      <polygon points="52,76 67,118 55,110 47,120 45,82" fill="${dark}" />
-      <!-- Golden / Metallic Bow -->
-      <path d="M45 24 C23 4, 9 14, 16 28 C21 35, 36 30, 45 24 Z" fill="${light}" stroke="${dark}" stroke-width="1.6" />
-      <path d="M45 24 C67 4, 81 14, 74 28 C69 35, 54 30, 45 24 Z" fill="${light}" stroke="${dark}" stroke-width="1.6" />
-      <path d="M41 24 C30 16, 21 19, 25 26 Z" fill="${accent}" />
-      <path d="M49 24 C60 16, 69 19, 65 26 Z" fill="${accent}" />
-      <rect x="39" y="18" width="12" height="12" rx="4" fill="${accent}" stroke="${dark}" stroke-width="1.4" />
-      <!-- Medal Disc -->
-      <circle cx="45" cy="58" r="30" fill="${accent}" stroke="${dark}" stroke-width="2" />
-      <circle cx="45" cy="58" r="24" fill="${light}" stroke="${dark}" stroke-width="1.1" />
-      <circle cx="45" cy="40" r="2.2" fill="${dark}" />
-      <text x="45" y="60" text-anchor="middle" fill="${dark}" font-family="system-ui, sans-serif" font-size="16" font-weight="800">${tierCfg.medalNum}</text>
-      <text x="45" y="72" text-anchor="middle" fill="${dark}" font-family="system-ui, sans-serif" font-size="7.5" font-weight="700">${tierCfg.medalSub}</text>
+      <polygon points="35,66 19,116 32,107 41,118 45,76" fill="${dark}" />
+      <polygon points="55,66 71,116 58,107 49,118 45,76" fill="${dark}" />
+      <polygon points="37,68 25,112 33,106 40,114 44,76" fill="${accent}" opacity="0.65" />
+      <polygon points="53,68 65,112 57,106 50,114 46,76" fill="${accent}" opacity="0.65" />
+      <!-- Scalloped medal seal -->
+      <polygon points="${points.join(" ")}" fill="${accent}" stroke="${dark}" stroke-width="1.6" stroke-linejoin="round" />
+      <circle cx="${cx}" cy="${cy}" r="25" fill="${light}" stroke="${dark}" stroke-width="1.2" />
+      <circle cx="${cx}" cy="${cy}" r="21" fill="none" stroke="${accent}" stroke-width="1" />
+      <!-- Crown star -->
+      <polygon points="45,25 46.8,29.2 51.4,29.5 47.9,32.5 49,37 45,34.5 41,37 42.1,32.5 38.6,29.5 43.2,29.2" fill="${dark}" />
+      <text x="${cx}" y="51" text-anchor="middle" fill="${dark}" font-family="Georgia, serif" font-size="16" font-weight="800">${tierCfg.medalNum}</text>
+      <text x="${cx}" y="62" text-anchor="middle" fill="${dark}" font-family="system-ui, sans-serif" font-size="6.8" font-weight="700" letter-spacing="0.4">${tierCfg.medalSub}</text>
     </svg>
   `;
 }

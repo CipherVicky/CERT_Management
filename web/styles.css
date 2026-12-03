@@ -300,24 +300,25 @@ body {
 
 .cert-header {
   display: grid;
-  grid-template-columns: 60px 1fr 60px;
+  grid-template-columns: 92px 1fr 92px;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   text-align: center;
 }
 
 .cert-logo {
-  width: 56px;
-  height: 56px;
+  width: 84px;
+  height: 84px;
   object-fit: contain;
+  justify-self: center;
 }
 
 .cert-college-name {
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 19px;
+  font-size: 17.5px;
   color: var(--navy);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   text-transform: uppercase;
 }
 
@@ -359,13 +360,13 @@ body {
   padding: 4px 20px;
 }
 
-/* Medal with Golden Bow / Participant Rosette (replaces old dashed circle) */
+/* Award Medal Seal (Scalloped gold/silver/bronze medal + ribbons, no bow) */
 .cert-medal {
   position: absolute;
   right: 8px;
-  top: -10px;
-  width: 76px;
-  height: 102px;
+  top: -6px;
+  width: 82px;
+  height: 108px;
   display: flex;
   align-items: center;
   justify-content: center;

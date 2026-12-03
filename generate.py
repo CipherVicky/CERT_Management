@@ -17,6 +17,7 @@ import csv
 import hashlib
 import hmac
 import json
+import math
 import re
 import sys
 from datetime import datetime, timezone
@@ -316,73 +317,66 @@ def draw_rank_medal(
         c.restoreState()
         return
 
-    # 1. Hanging ribbon tails below medal
+    # 1. Hanging ribbon tails below scalloped medal
     c.setFillColor(accent_dark)
     for sign in (-1, 1):
         tail = c.beginPath()
-        tail.moveTo(cx + sign * 5, cy - 16)
-        tail.lineTo(cx + sign * 16, cy - 48)
-        tail.lineTo(cx + sign * 7, cy - 42)
-        tail.lineTo(cx - sign * 2, cy - 50)
-        tail.lineTo(cx, cy - 20)
+        tail.moveTo(cx + sign * 7, cy - 14)
+        tail.lineTo(cx + sign * 20, cy - 54)
+        tail.lineTo(cx + sign * 10, cy - 47)
+        tail.lineTo(cx + sign * 2, cy - 56)
+        tail.lineTo(cx, cy - 22)
         tail.close()
         c.drawPath(tail, stroke=0, fill=1)
 
-    # 2. Golden / Metallic Bow on top of the medal
-    bow_y = cy + 28
-    c.setStrokeColor(accent_dark)
-    c.setLineWidth(1.0)
-    for sign in (-1, 1):
-        loop = c.beginPath()
-        loop.moveTo(cx, bow_y)
-        loop.curveTo(
-            cx + sign * 18, bow_y + 18,
-            cx + sign * 28, bow_y + 6,
-            cx + sign * 22, bow_y - 4,
-        )
-        loop.curveTo(
-            cx + sign * 15, bow_y - 8,
-            cx + sign * 5, bow_y - 3,
-            cx, bow_y,
-        )
-        loop.close()
-        c.setFillColor(accent_light)
-        c.drawPath(loop, stroke=1, fill=1)
-
-        # Inner bow fold shadow
-        fold = c.beginPath()
-        fold.moveTo(cx + sign * 3, bow_y)
-        fold.curveTo(cx + sign * 12, bow_y + 7, cx + sign * 19, bow_y + 2, cx + sign * 15, bow_y - 2)
-        fold.close()
-        c.setFillColor(accent)
-        c.drawPath(fold, stroke=0, fill=1)
-
-    # Center knot of bow
+    # 2. Classic 16-point scalloped starburst medal seal (no bow)
+    spikes = 16
+    seal = c.beginPath()
+    for i in range(spikes * 2):
+        r = 31.0 if i % 2 == 0 else 27.0
+        ang = (math.pi * i) / spikes - math.pi / 2
+        px = cx + r * math.cos(ang)
+        py = cy + r * math.sin(ang)
+        if i == 0:
+            seal.moveTo(px, py)
+        else:
+            seal.lineTo(px, py)
+    seal.close()
     c.setFillColor(accent)
     c.setStrokeColor(accent_dark)
-    c.roundRect(cx - 5, bow_y - 5, 10, 10, 3, stroke=1, fill=1)
+    c.setLineWidth(1.4)
+    c.drawPath(seal, stroke=1, fill=1)
 
-    # 3. Medal Disc (outer rim + inner gleaming disc)
-    medal_y = cy - 2
-    c.setFillColor(accent)
-    c.setStrokeColor(accent_dark)
-    c.setLineWidth(1.6)
-    c.circle(cx, medal_y, 26, stroke=1, fill=1)
-
+    # Inner polished metallic rings
     c.setFillColor(accent_light)
     c.setStrokeColor(accent_dark)
-    c.setLineWidth(0.9)
-    c.circle(cx, medal_y, 21, stroke=1, fill=1)
+    c.setLineWidth(1.0)
+    c.circle(cx, cy, 22.5, stroke=1, fill=1)
 
-    # Tiny top star inside medal
+    c.setStrokeColor(accent)
+    c.setLineWidth(0.8)
+    c.circle(cx, cy, 19.0, stroke=1, fill=0)
+
+    # Top 5-point star inside medal
+    star = c.beginPath()
+    for i in range(10):
+        sr = 4.2 if i % 2 == 0 else 1.8
+        sang = (math.pi * i) / 5 + math.pi / 2
+        sx = cx + sr * math.cos(sang)
+        sy = (cy + 12.0) + sr * math.sin(sang)
+        if i == 0:
+            star.moveTo(sx, sy)
+        else:
+            star.lineTo(sx, sy)
+    star.close()
     c.setFillColor(accent_dark)
-    c.circle(cx, medal_y + 14.5, 1.8, stroke=0, fill=1)
+    c.drawPath(star, stroke=0, fill=1)
 
     c.setFillColor(accent_dark)
-    c.setFont("Helvetica-Bold", 12)
-    c.drawCentredString(cx, medal_y - 1, medal_num)
+    c.setFont("Times-Bold", 13.5)
+    c.drawCentredString(cx, cy - 4, medal_num)
     c.setFont("Helvetica-Bold", 5.8)
-    c.drawCentredString(cx, medal_y - 11, medal_sub)
+    c.drawCentredString(cx, cy - 13, medal_sub)
     c.restoreState()
 
 
@@ -455,22 +449,22 @@ def draw_certificate_page(
         c.circle(bx, by + dy * bracket, 1.8, stroke=0, fill=1)
 
     # 2. PRIMARY INSTITUTION HEADER (College Main)
-    top_y = PAGE_H - 66
-    crest_size = 54
-    left_crest_x = 58
-    right_crest_x = PAGE_W - 58 - crest_size
+    top_y = PAGE_H - 68
+    crest_size = 78
+    left_crest_x = 50
+    right_crest_x = PAGE_W - 50 - crest_size
 
-    if not try_draw_raster_image(c, college.get("logo", ""), left_crest_x, top_y - 34, crest_size):
+    if not try_draw_raster_image(c, college.get("logo", ""), left_crest_x, top_y - 46, crest_size):
         draw_college_crest_vector(c, left_crest_x + crest_size / 2, top_y - 7, crest_size / 2)
 
-    if not try_draw_raster_image(c, club.get("logo", ""), right_crest_x, top_y - 34, crest_size):
+    if not try_draw_raster_image(c, club.get("logo", ""), right_crest_x, top_y - 46, crest_size):
         draw_abedhya_shield_vector(
             c, right_crest_x + crest_size / 2, top_y - 7, crest_size / 2, event_accent
         )
 
     center_x = PAGE_W / 2
     college_name = college.get("name", "College Name").upper()
-    col_font_size = fit_font_size(college_name, "Times-Bold", 19.5, 13.0, PAGE_W - 260)
+    col_font_size = fit_font_size(college_name, "Times-Bold", 18.5, 12.5, PAGE_W - 300)
     c.setFillColor(navy)
     c.setFont("Times-Bold", col_font_size)
     c.drawCentredString(center_x, top_y, college_name)
