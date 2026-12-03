@@ -63,7 +63,6 @@ def list_events() -> list[dict[str, Any]]:
                 for row in csv.DictReader(fh):
                     recipients.append(
                         {
-                            "cert_id": (row.get("cert_id") or row.get("id") or "").strip(),
                             "name": (row.get("name") or "").strip(),
                             "email": (row.get("email") or "").strip(),
                             "team_name": (row.get("team_name") or "").strip(),
@@ -214,7 +213,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             (event_dir / "event.json").write_text(json.dumps(event_data, indent=2), encoding="utf-8")
 
             buf = io.StringIO()
-            fieldnames = ["cert_id", "name", "email", "team_name", "tier", "track", "affiliation"]
+            fieldnames = ["name", "email", "team_name", "tier", "track", "affiliation"]
             writer = csv.DictWriter(buf, fieldnames=fieldnames)
             writer.writeheader()
             for r in recipients:

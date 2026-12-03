@@ -691,8 +691,7 @@ def generate_event(
             if not name:
                 continue
             tier = normalize_tier(row.get("tier", "participant"))
-            manual_id = (row.get("cert_id") or row.get("id") or "").strip()
-            cert_id = manual_id or f"{event_id}-{idx:04d}"
+            cert_id = f"{event_id}-{idx:04d}"
             sig = compute_signature(hmac_secret, cert_id, name, event_id, tier)
             sep = "&" if "?" in verify_base else "?"
             verify_url = f"{verify_base}{sep}id={cert_id}" if verify_base else cert_id

@@ -100,13 +100,6 @@ function currentEventObj() {
   };
 }
 
-function resolveCertId(rec, index, item = currentEventObj()) {
-  const custom = (rec?.cert_id || "").trim();
-  if (custom) return custom;
-  const prefix = item?.event?.event_id || "ABH-EVT";
-  return `${prefix}-${String(index + 1).padStart(4, "0")}`;
-}
-
 function resolveVerifyUrl(certId) {
   const base = (state.institution?.verification?.base_url || "/verify.html").trim();
   const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
@@ -253,14 +246,8 @@ function renderRecipientsTable() {
     const tr = document.createElement("tr");
     if (idx === state.activeRecipientIndex) tr.className = "active-row";
     const tierInfo = TIER_MAP[rec.tier] || TIER_MAP.participant;
-    const autoPlaceholder = `${item.event.event_id || "ABH-EVT"}-${String(idx + 1).padStart(4, "0")}`;
     tr.innerHTML = `
       <td class="mono">${idx + 1}</td>
-      <td>
-        <input class="inline-id-input" type="text" data-cert-id="${idx}"
-               value="${escapeHtml(rec.cert_id || "")}"
-               placeholder="${escapeHtml(autoPlaceholder)}">
-      </td>
       <td><strong>${escapeHtml(rec.name)}</strong></td>
       <td><span class="tier-pill tier-${rec.tier}">${tierInfo.label}</span></td>
       <td>${escapeHtml(rec.team_name || "—")}</td>
@@ -269,23 +256,8 @@ function renderRecipientsTable() {
       <td>${escapeHtml(rec.email || "—")}</td>
       <td><button class="btn btn-sm" data-del="${idx}" type="button">Remove</button></td>
     `;
-    const idInput = tr.querySelector("[data-cert-id]");
-    idInput.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (state.activeRecipientIndex !== idx) {
-        state.activeRecipientIndex = idx;
-        renderPreview();
-      }
-    });
-    idInput.addEventListener("input", (e) => {
-      rec.cert_id = e.target.value;
-      state.activeRecipientIndex = idx;
-      saveStateLocal();
-      syncRegistryLocal();
-      renderPreview();
-    });
     tr.addEventListener("click", (e) => {
-      if (e.target.dataset.del !== undefined || e.target.dataset.certId !== undefined) return;
+      if (e.target.dataset.del !== undefined) return;
       state.activeRecipientIndex = idx;
       saveStateLocal();
       renderRecipientsTable();
@@ -380,7 +352,8 @@ function renderCertificateForIndex(recipientIndex) {
     sigContainer.appendChild(slot);
   });
 
-  const certId = resolveCertId(rec, recipientIndex, item);
+  const idxNum = String(recipientIndex + 1).padStart(4, "0");
+  const certId = `${ev.event_id || "ABH-EVT"}-${idxNum}`;
   $("prev-cert-id").textContent = `ID: ${certId}`;
   $("prev-qr").innerHTML = renderQrSvg(resolveVerifyUrl(certId));
   return { certId, rec };
@@ -452,7 +425,6 @@ function parseCsvText(text) {
       const rawTier = (obj.tier || "participant").toLowerCase();
       const tier = TIER_MAP[rawTier] ? rawTier : "participant";
       return {
-        cert_id: obj.cert_id || obj.id || "",
         name: obj.name || "",
         email: obj.email || "",
         team_name: obj.team_name || obj.team || "",
@@ -471,7 +443,7 @@ function buildRegistryPayload() {
   const now = new Date().toISOString();
   const map = {};
   item.recipients.forEach((rec, idx) => {
-    const certId = resolveCertId(rec, idx, item);
+    const certId = `${ev.event_id || "ABH-EVT"}-${String(idx + 1).padStart(4, "0")}`;
     const tierCfg = TIER_MAP[rec.tier] || TIER_MAP.participant;
     map[certId] = {
       cert_id: certId,
@@ -702,7 +674,6 @@ function bindEvents() {
     if (!name) return;
     const item = currentEventObj();
     item.recipients.push({
-      cert_id: $("rec-cert-id").value.trim(),
       name,
       email: $("rec-email").value.trim(),
       team_name: $("rec-team").value.trim(),
@@ -710,7 +681,6 @@ function bindEvents() {
       track: $("rec-track").value.trim(),
       affiliation: $("rec-affiliation").value.trim(),
     });
-    $("rec-cert-id").value = "";
     $("rec-name").value = "";
     $("rec-email").value = "";
     $("rec-team").value = "";
@@ -718,7 +688,6 @@ function bindEvents() {
     $("rec-affiliation").value = "";
     state.activeRecipientIndex = item.recipients.length - 1;
     saveStateLocal();
-    syncRegistryLocal();
     renderRecipientsTable();
     renderPreview();
   });
