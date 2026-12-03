@@ -1,0 +1,5 @@
+output/
+assets/uploads/
+__pycache__/
+*.pyc
+.git/
