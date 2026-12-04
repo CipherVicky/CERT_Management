@@ -188,7 +188,25 @@ function renderQrSvg(url) {
   const qr = window.qrcode(0, "L");
   qr.addData(url);
   qr.make();
-  return qr.createSvgTag({ scalable: true, margin: 1 });
+  const count = qr.getModuleCount();
+  const scale = 4;
+  const margin = 2;
+  const size = (count + margin * 2) * scale;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+      }
+    }
+  }
+  return `<img src="${canvas.toDataURL("image/png")}" alt="Certificate QR" style="width:100%;height:100%;display:block;image-rendering:pixelated;">`;
 }
 
 function ensureWatermarkConfig() {
@@ -741,13 +759,15 @@ function bindEvents() {
   });
 
   const syncEv = (id, key, isSlug = false) => {
-    $(id).addEventListener("input", () => {
+    const handler = () => {
       const item = currentEventObj();
       if (isSlug) item.slug = $(id).value;
       else item.event[key] = $(id).value;
       saveStateLocal();
       renderPreview();
-    });
+    };
+    $(id).addEventListener("input", handler);
+    $(id).addEventListener("change", handler);
   };
   syncEv("event-slug", "slug", true);
   syncEv("event-id", "event_id");
