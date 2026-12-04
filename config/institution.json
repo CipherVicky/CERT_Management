@@ -31,5 +31,10 @@
   "verification": {
     "base_url": "/verify.html",
     "hmac_secret": "CHANGE-THIS-SECRET-LOCALLY"
+  },
+  "watermark": {
+    "mode": "club",
+    "custom_image": "",
+    "opacity": 0.07
   }
 }

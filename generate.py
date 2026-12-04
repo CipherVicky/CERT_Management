@@ -13,16 +13,21 @@ Generates print-ready A4 Landscape PDF certificates with:
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import hmac
+import io
 import json
 import math
 import re
 import sys
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from PIL import Image
 
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode import qr
@@ -189,6 +194,43 @@ def try_draw_raster_image(
         return True
     except Exception:
         return False
+
+
+def draw_watermark_image(
+    c: canvas.Canvas, path_str: str, opacity: float = 0.07, box_size: float = 290.0
+) -> None:
+    """Draw a centered transparent watermark behind the certificate text."""
+    if not path_str or opacity <= 0:
+        return
+    img_path = Path(path_str)
+    if not img_path.is_absolute():
+        img_path = ROOT_DIR / img_path
+    if not img_path.exists() or img_path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+        return
+    try:
+        im = Image.open(img_path).convert("RGBA")
+        im.thumbnail((512, 512), Image.Resampling.LANCZOS)
+        r, g, b, a = im.split()
+        a = a.point(lambda p: int(p * opacity))
+        faded = Image.merge("RGBA", (r, g, b, a))
+        buf = io.BytesIO()
+        faded.save(buf, format="PNG")
+        buf.seek(0)
+        reader = ImageReader(buf)
+        iw, ih = reader.getSize()
+        scale = min(box_size / iw, box_size / ih)
+        dw, dh = iw * scale, ih * scale
+        c.drawImage(
+            reader,
+            (PAGE_W - dw) / 2,
+            (PAGE_H - dh) / 2 - 18,
+            width=dw,
+            height=dh,
+            mask="auto",
+            preserveAspectRatio=True,
+        )
+    except Exception:
+        return
 
 
 def draw_college_crest_vector(c: canvas.Canvas, cx: float, cy: float, radius: float) -> None:
@@ -448,6 +490,19 @@ def draw_certificate_page(
         c.circle(bx + dx * bracket, by, 1.8, stroke=0, fill=1)
         c.circle(bx, by + dy * bracket, 1.8, stroke=0, fill=1)
 
+    # 1b. Centered Transparent Background Watermark
+    wm_cfg = institution.get("watermark") or {"mode": "club", "opacity": 0.07}
+    wm_mode = wm_cfg.get("mode", "club")
+    if wm_mode != "none":
+        wm_path = ""
+        if wm_mode == "club":
+            wm_path = club.get("logo", "")
+        elif wm_mode == "college":
+            wm_path = college.get("logo", "")
+        elif wm_mode == "custom":
+            wm_path = wm_cfg.get("custom_image", "") or club.get("logo", "")
+        draw_watermark_image(c, wm_path, float(wm_cfg.get("opacity", 0.07)))
+
     # 2. PRIMARY INSTITUTION HEADER (College Main)
     top_y = PAGE_H - 68
     crest_size = 78
@@ -687,8 +742,33 @@ def generate_event(
             tier = normalize_tier(row.get("tier", "participant"))
             cert_id = f"{event_id}-{idx:04d}"
             sig = compute_signature(hmac_secret, cert_id, name, event_id, tier)
+            team_name = (row.get("team_name") or "").strip()
+            track = (row.get("track") or "").strip()
+            affiliation = (row.get("affiliation") or "").strip()
+            compact_arr = json.dumps(
+                [
+                    name,
+                    tier,
+                    event.get("event_name", ""),
+                    event.get("event_type", ""),
+                    event.get("date", ""),
+                    event.get("venue", ""),
+                    team_name,
+                    track,
+                    affiliation,
+                    institution["college"]["name"],
+                    institution["club"]["full_title"],
+                ],
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode("utf-8")
+            encoded_payload = base64.urlsafe_b64encode(compact_arr).decode("ascii").rstrip("=")
             sep = "&" if "?" in verify_base else "?"
-            verify_url = f"{verify_base}{sep}id={cert_id}" if verify_base else cert_id
+            verify_url = (
+                f"{verify_base}{sep}id={urllib.parse.quote(cert_id)}&d={encoded_payload}"
+                if verify_base
+                else cert_id
+            )
 
             records.append(
                 {

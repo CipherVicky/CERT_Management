@@ -100,8 +100,15 @@ function currentEventObj() {
   };
 }
 
-function resolveVerifyUrl(certId) {
-  const base = (state.institution?.verification?.base_url || "/verify.html").trim();
+function encodeBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function resolveVerifyUrl(certId, rec, ev, inst) {
+  const base = (inst?.verification?.base_url || "/verify.html").trim();
   const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
   let fullBase = base;
   if (base.startsWith("/")) {
@@ -109,8 +116,21 @@ function resolveVerifyUrl(certId) {
   } else if (!base.startsWith("http")) {
     fullBase = `${origin}/${base}`;
   }
+  const compact = JSON.stringify([
+    rec.name || "",
+    rec.tier || "participant",
+    ev.event_name || "",
+    ev.event_type || "",
+    ev.date || "",
+    ev.venue || "",
+    rec.team_name || "",
+    rec.track || "",
+    rec.affiliation || "",
+    inst?.college?.name || "",
+    inst?.club?.full_title || "",
+  ]);
   const sep = fullBase.includes("?") ? "&" : "?";
-  return `${fullBase}${sep}id=${encodeURIComponent(certId)}`;
+  return `${fullBase}${sep}id=${encodeURIComponent(certId)}&d=${encodeBase64Url(compact)}`;
 }
 
 function buildMedalSvg(tier, tierCfg, eventAccent) {
@@ -165,19 +185,32 @@ function renderQrSvg(url) {
   if (typeof window.qrcode !== "function") {
     return `<div style="font-size:9px;padding:8px;">QR</div>`;
   }
-  const qr = window.qrcode(0, "M");
+  const qr = window.qrcode(0, "L");
   qr.addData(url);
   qr.make();
   return qr.createSvgTag({ scalable: true, margin: 1 });
 }
 
+function ensureWatermarkConfig() {
+  if (!state.institution.watermark) {
+    state.institution.watermark = { mode: "club", custom_image: "", opacity: 0.07 };
+  }
+  return state.institution.watermark;
+}
+
 function populateInstitutionInputs() {
   const inst = state.institution;
+  const wm = ensureWatermarkConfig();
   $("college-name").value = inst.college.name || "";
   $("college-subtitle").value = inst.college.subtitle || "";
   $("college-dept").value = inst.college.department || "";
   $("club-title").value = inst.club.full_title || "";
   $("verify-url").value = inst.verification.base_url || "/verify.html";
+  $("wm-mode").value = wm.mode || "club";
+  const pct = Math.round((wm.opacity ?? 0.07) * 100);
+  $("wm-opacity").value = String(pct);
+  $("wm-opacity-val").textContent = `${pct}%`;
+  $("wm-custom-wrap").style.display = wm.mode === "custom" ? "block" : "none";
 
   const sigWrap = $("signatories-editor");
   sigWrap.innerHTML = "";
@@ -305,6 +338,22 @@ function renderCertificateForIndex(recipientIndex) {
   sheet.style.setProperty("--cert-accent", certAccent);
   sheet.style.setProperty("--event-accent", eventAccent);
 
+  const wm = ensureWatermarkConfig();
+  const wmWrap = $("prev-watermark");
+  const wmImg = $("prev-watermark-img");
+  let wmSrc = "";
+  if (wm.mode === "club") wmSrc = assetUrl(inst.club.logo || "assets/abedhya-logo.png");
+  else if (wm.mode === "college") wmSrc = assetUrl(inst.college.logo || "assets/college-logo.png");
+  else if (wm.mode === "custom") wmSrc = assetUrl(wm.custom_image || inst.club.logo || "assets/abedhya-logo.png");
+
+  if (wm.mode === "none" || !wmSrc) {
+    wmWrap.style.display = "none";
+  } else {
+    wmWrap.style.display = "flex";
+    wmImg.src = wmSrc;
+    wmImg.style.setProperty("--wm-opacity", String(wm.opacity ?? 0.07));
+  }
+
   $("prev-college-logo").src = assetUrl(inst.college.logo || "assets/college-logo.png");
   $("prev-club-logo").src = assetUrl(inst.club.logo || "assets/abedhya-logo.png");
   $("prev-college-name").textContent = inst.college.name || "";
@@ -364,12 +413,13 @@ function renderCertificateForIndex(recipientIndex) {
   const idxNum = String(recipientIndex + 1).padStart(4, "0");
   const certId = `${ev.event_id || "ABH-EVT"}-${idxNum}`;
   $("prev-cert-id").textContent = `ID: ${certId}`;
-  $("prev-qr").innerHTML = renderQrSvg(resolveVerifyUrl(certId));
+  $("prev-qr").innerHTML = renderQrSvg(resolveVerifyUrl(certId, rec, ev, inst));
   return { certId, rec };
 }
 
 function renderPreview() {
   renderCertificateForIndex(state.activeRecipientIndex);
+  syncRegistryLocal();
   updateStageScale();
 }
 
@@ -466,6 +516,7 @@ function buildRegistryPayload() {
       event_name: ev.event_name || "",
       event_type: ev.event_type || "",
       event_date: ev.date || "",
+      venue: ev.venue || "",
       college_name: inst.college.name || "",
       club_name: inst.club.full_title || "",
       issued_at: now,
@@ -620,6 +671,34 @@ function bindEvents() {
     const file = e.target.files[0];
     if (!file) return;
     state.institution.club.logo = await readResizedDataUrl(file, 512);
+    saveStateLocal();
+    renderPreview();
+  });
+
+  $("wm-mode").addEventListener("change", () => {
+    const wm = ensureWatermarkConfig();
+    wm.mode = $("wm-mode").value;
+    $("wm-custom-wrap").style.display = wm.mode === "custom" ? "block" : "none";
+    saveStateLocal();
+    renderPreview();
+  });
+
+  $("wm-opacity").addEventListener("input", () => {
+    const wm = ensureWatermarkConfig();
+    const pct = Number($("wm-opacity").value);
+    wm.opacity = pct / 100;
+    $("wm-opacity-val").textContent = `${pct}%`;
+    saveStateLocal();
+    renderPreview();
+  });
+
+  $("wm-custom-file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const wm = ensureWatermarkConfig();
+    wm.custom_image = await readResizedDataUrl(file, 600);
+    wm.mode = "custom";
+    $("wm-mode").value = "custom";
     saveStateLocal();
     renderPreview();
   });

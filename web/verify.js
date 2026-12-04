@@ -1,4 +1,10 @@
 const REGISTRY_KEY = "abedhya_issued_registry_v1";
+const TIER_LABELS = {
+  winner_1: "1st Place",
+  winner_2: "2nd Place",
+  winner_3: "3rd Place",
+  participant: "Participant",
+};
 let registry = { certificates: {} };
 
 function escapeHtml(str) {
@@ -9,15 +15,47 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function renderRecord(certId) {
+function decodeQrData(encoded, certId) {
+  if (!encoded) return null;
+  try {
+    let b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const arr = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(arr) || !arr[0]) return null;
+    const tier = arr[1] || "participant";
+    return {
+      cert_id: (certId || "").trim() || "VERIFIED",
+      name: arr[0] || "",
+      tier,
+      rank_label: TIER_LABELS[tier] || "Participant",
+      event_name: arr[2] || "",
+      event_type: arr[3] || "",
+      event_date: arr[4] || "",
+      venue: arr[5] || "",
+      team_name: arr[6] || "",
+      track: arr[7] || "",
+      affiliation: arr[8] || "",
+      college_name: arr[9] || "",
+      club_name: arr[10] || "",
+      from_qr: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function renderRecord(certId, qrPayload = null) {
   const container = document.getElementById("verify-result");
   const cleanId = (certId || "").trim().toUpperCase();
-  if (!cleanId) {
+  if (!cleanId && !qrPayload) {
     container.innerHTML = "";
     return;
   }
 
-  const record = registry.certificates[cleanId];
+  const record = qrPayload || registry.certificates[cleanId];
   if (!record) {
     container.innerHTML = `
       <div class="card" style="border-left: 4px solid #b91c1c;">
@@ -60,6 +98,11 @@ function renderRecord(certId) {
         <span class="verify-label">Event Date</span>
         <span class="verify-val">${escapeHtml(record.event_date)}</span>
       </div>
+      ${record.venue ? `
+      <div class="verify-row">
+        <span class="verify-label">Venue</span>
+        <span class="verify-val">${escapeHtml(record.venue)}</span>
+      </div>` : ""}
       ${record.team_name ? `
       <div class="verify-row">
         <span class="verify-label">Team</span>
@@ -75,10 +118,11 @@ function renderRecord(certId) {
         <span class="verify-label">Affiliation</span>
         <span class="verify-val">${escapeHtml(record.affiliation)}</span>
       </div>` : ""}
+      ${record.issued_at ? `
       <div class="verify-row">
         <span class="verify-label">Issued At</span>
-        <span class="verify-val mono">${escapeHtml((record.issued_at || "").slice(0, 10))}</span>
-      </div>
+        <span class="verify-val mono">${escapeHtml(record.issued_at.slice(0, 10))}</span>
+      </div>` : ""}
     </div>
   `;
 }
@@ -102,9 +146,10 @@ async function initVerify() {
 
   const params = new URLSearchParams(window.location.search);
   const initialId = params.get("id") || "";
-  if (initialId) {
+  const qrPayload = decodeQrData(params.get("d") || "", initialId);
+  if (initialId || qrPayload) {
     document.getElementById("cert-id-input").value = initialId;
-    renderRecord(initialId);
+    renderRecord(initialId, qrPayload);
   }
 
   document.getElementById("verify-form").addEventListener("submit", (e) => {
@@ -112,8 +157,9 @@ async function initVerify() {
     const id = document.getElementById("cert-id-input").value;
     const url = new URL(window.location.href);
     url.searchParams.set("id", id.trim().toUpperCase());
+    url.searchParams.delete("d");
     window.history.replaceState({}, "", url.toString());
-    renderRecord(id);
+    renderRecord(id, null);
   });
 }
 
