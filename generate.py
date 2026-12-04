@@ -745,20 +745,27 @@ def generate_event(
             team_name = (row.get("team_name") or "").strip()
             track = (row.get("track") or "").strip()
             affiliation = (row.get("affiliation") or "").strip()
+            tier_code = {"participant": 0, "winner_1": 1, "winner_2": 2, "winner_3": 3}.get(tier, 0)
+            payload_items: list[Any] = [
+                name,
+                tier_code,
+                event.get("event_name", ""),
+                event.get("event_type", ""),
+                event.get("date", ""),
+                event.get("venue", ""),
+                team_name,
+                track,
+                affiliation,
+            ]
+            college_name = institution["college"]["name"]
+            club_name = institution["club"]["full_title"]
+            if (
+                college_name != "VISAKHA INSTITUTE OF ENGINEERING & TECHNOLOGY"
+                or club_name != "Abedhya — The Cybersecurity Club"
+            ):
+                payload_items.extend([college_name, club_name])
             compact_arr = json.dumps(
-                [
-                    name,
-                    tier,
-                    event.get("event_name", ""),
-                    event.get("event_type", ""),
-                    event.get("date", ""),
-                    event.get("venue", ""),
-                    team_name,
-                    track,
-                    affiliation,
-                    institution["college"]["name"],
-                    institution["club"]["full_title"],
-                ],
+                payload_items,
                 separators=(",", ":"),
                 ensure_ascii=False,
             ).encode("utf-8")

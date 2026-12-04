@@ -100,6 +100,10 @@ function currentEventObj() {
   };
 }
 
+const DEFAULT_COLLEGE_NAME = "VISAKHA INSTITUTE OF ENGINEERING & TECHNOLOGY";
+const DEFAULT_CLUB_NAME = "Abedhya — The Cybersecurity Club";
+const TIER_CODE = { winner_1: 1, winner_2: 2, winner_3: 3, participant: 0 };
+
 function encodeBase64Url(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -108,7 +112,8 @@ function encodeBase64Url(str) {
 }
 
 function resolveVerifyUrl(certId, rec, ev, inst) {
-  const base = (inst?.verification?.base_url || "/verify.html").trim();
+  let base = (inst?.verification?.base_url || "/verify.html").trim();
+  if (base.includes("example.edu")) base = "/verify.html";
   const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
   let fullBase = base;
   if (base.startsWith("/")) {
@@ -116,9 +121,11 @@ function resolveVerifyUrl(certId, rec, ev, inst) {
   } else if (!base.startsWith("http")) {
     fullBase = `${origin}/${base}`;
   }
-  const compact = JSON.stringify([
+  const college = inst?.college?.name || "";
+  const club = inst?.club?.full_title || "";
+  const arr = [
     rec.name || "",
-    rec.tier || "participant",
+    TIER_CODE[rec.tier] ?? 0,
     ev.event_name || "",
     ev.event_type || "",
     ev.date || "",
@@ -126,11 +133,12 @@ function resolveVerifyUrl(certId, rec, ev, inst) {
     rec.team_name || "",
     rec.track || "",
     rec.affiliation || "",
-    inst?.college?.name || "",
-    inst?.club?.full_title || "",
-  ]);
+  ];
+  if (college !== DEFAULT_COLLEGE_NAME || club !== DEFAULT_CLUB_NAME) {
+    arr.push(college, club);
+  }
   const sep = fullBase.includes("?") ? "&" : "?";
-  return `${fullBase}${sep}id=${encodeURIComponent(certId)}&d=${encodeBase64Url(compact)}`;
+  return `${fullBase}${sep}id=${encodeURIComponent(certId)}&d=${encodeBase64Url(JSON.stringify(arr))}`;
 }
 
 function buildMedalSvg(tier, tierCfg, eventAccent) {
@@ -189,8 +197,8 @@ function renderQrSvg(url) {
   qr.addData(url);
   qr.make();
   const count = qr.getModuleCount();
-  const scale = 4;
-  const margin = 2;
+  const scale = 5;
+  const margin = 4;
   const size = (count + margin * 2) * scale;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -562,7 +570,7 @@ async function captureSheetCanvas() {
   await new Promise((r) => requestAnimationFrame(r));
   try {
     return await window.html2canvas(sheet, {
-      scale: 2.2,
+      scale: 3,
       useCORS: true,
       backgroundColor: "#fdfcf9",
       width: 842,
@@ -581,7 +589,7 @@ async function downloadSinglePdf() {
     const canvas = await captureSheetCanvas();
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.96), "JPEG", 0, 0, 297, 210);
+    pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 297, 210);
     const safeName = (rec.name || "certificate").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     pdf.save(`${certId}_${safeName}.pdf`);
     syncRegistryLocal();
@@ -613,7 +621,7 @@ async function generateAllPdfs() {
       renderCertificateForIndex(i);
       const canvas = await captureSheetCanvas();
       if (i > 0) pdf.addPage("a4", "landscape");
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 297, 210);
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 297, 210);
     }
 
     renderCertificateForIndex(prevIdx);

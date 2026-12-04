@@ -1,4 +1,12 @@
+const DEFAULT_COLLEGE_NAME = "VISAKHA INSTITUTE OF ENGINEERING & TECHNOLOGY";
+const DEFAULT_CLUB_NAME = "Abedhya — The Cybersecurity Club";
 const REGISTRY_KEY = "abedhya_issued_registry_v1";
+const TIER_BY_CODE = {
+  0: "participant",
+  1: "winner_1",
+  2: "winner_2",
+  3: "winner_3",
+};
 const TIER_LABELS = {
   winner_1: "1st Place",
   winner_2: "2nd Place",
@@ -25,7 +33,8 @@ function decodeQrData(encoded, certId) {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const arr = JSON.parse(new TextDecoder().decode(bytes));
     if (!Array.isArray(arr) || !arr[0]) return null;
-    const tier = arr[1] || "participant";
+    const rawTier = arr[1];
+    const tier = typeof rawTier === "number" ? (TIER_BY_CODE[rawTier] || "participant") : (rawTier || "participant");
     return {
       cert_id: (certId || "").trim() || "VERIFIED",
       name: arr[0] || "",
@@ -38,8 +47,8 @@ function decodeQrData(encoded, certId) {
       team_name: arr[6] || "",
       track: arr[7] || "",
       affiliation: arr[8] || "",
-      college_name: arr[9] || "",
-      club_name: arr[10] || "",
+      college_name: arr[9] || DEFAULT_COLLEGE_NAME,
+      club_name: arr[10] || DEFAULT_CLUB_NAME,
       from_qr: true,
     };
   } catch {

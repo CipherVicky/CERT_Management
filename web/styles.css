@@ -527,11 +527,11 @@ body {
 }
 
 .cert-qr {
-  width: 68px;
-  height: 68px;
+  width: 80px;
+  height: 80px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  padding: 2px;
+  border: 1px solid #cbd5e1;
+  padding: 0;
 }
 
 .cert-qr svg {
